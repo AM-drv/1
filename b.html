@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الاختيار</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إضافة خط عربي جذاب */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+<div id="game-container" class="bg-white p-6 sm:p-10 rounded-xl shadow-2xl max-w-lg w-full transform transition duration-500 hover:scale-[1.01] border-t-4 border-blue-500">
+    
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-6 border-b pb-3 text-center">
+        لعبة السؤال السريع 🚀
+    </h1>
+    
+    <!-- منطقة عرض السؤال -->
+    <p id="question" class="text-xl sm:text-2xl font-semibold text-gray-700 mb-8 text-center bg-gray-50 p-4 rounded-lg border-l-4 border-red-400">
+        هل سرعة الضوء في الفراغ هي 299,792,458 متر/ثانية؟
+    </p>
+    
+    <!-- حاوية الأزرار -->
+    <div class="buttons-container flex flex-col sm:flex-row justify-center gap-4">
+        
+        <!-- زر الإجابة الصحيحة -->
+        <button id="button-correct" onclick="checkAnswer(true)" 
+                class="flex-1 px-6 py-3 text-white font-bold text-lg rounded-xl shadow-lg 
+                       bg-green-500 hover:bg-green-600 transition duration-150 
+                       transform hover:scale-105 active:scale-95">
+            ✅ صحيح
+        </button>
+        
+        <!-- زر الإجابة الخاطئة -->
+        <button id="button-wrong" onclick="checkAnswer(false)"
+                class="flex-1 px-6 py-3 text-white font-bold text-lg rounded-xl shadow-lg 
+                       bg-red-500 hover:bg-red-600 transition duration-150 
+                       transform hover:scale-105 active:scale-95">
+            ❌ خطأ
+        </button>
+    </div>
+
+    <!-- رسالة النتيجة (مخفية مبدئياً) -->
+    <div id="result-box" class="mt-8 p-4 text-center rounded-lg shadow-md hidden">
+        <p id="result-message" class="text-xl font-bold"></p>
+        <button onclick="hideResult()" class="mt-3 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+            إغلاق
+        </button>
+    </div>
+</div>
+
+<script>
+    const questionElement = document.getElementById('question');
+    const resultBox = document.getElementById('result-box');
+    const resultMessage = document.getElementById('result-message');
+    const buttons = [document.getElementById('button-correct'), document.getElementById('button-wrong')];
+
+    const questions = [
+        { q: "هل الرياض هي عاصمة المملكة العربية السعودية؟", a: true },
+        { q: "هل كوكب المشتري هو أصغر كواكب المجموعة الشمسية؟", a: false },
+        { q: "هل القطط تستطيع رؤية الألوان؟", a: true },
+        { q: "هل اللغة الإنجليزية هي أكثر اللغات انتشارًا في العالم؟", a: false },
+        { q: "هل تستغرق الأرض سنة كاملة (365 يومًا) للدوران حول الشمس؟", a: true }
+    ];
+
+    let currentQuestionIndex = -1;
+    let currentAnswer = null;
+
+    function showResult(message, isCorrect) {
+        resultMessage.textContent = message;
+        resultBox.classList.remove('hidden');
+        
+        if (isCorrect) {
+            resultBox.className = 'mt-8 p-4 text-center rounded-lg shadow-md bg-green-100 border-green-500 border-2';
+            resultMessage.classList.add('text-green-700');
+            resultMessage.classList.remove('text-red-700');
+        } else {
+            resultBox.className = 'mt-8 p-4 text-center rounded-lg shadow-md bg-red-100 border-red-500 border-2';
+            resultMessage.classList.add('text-red-700');
+            resultMessage.classList.remove('text-green-700');
+        }
+    }
+
+    function hideResult() {
+        resultBox.classList.add('hidden');
+        loadNewQuestion();
+    }
+
+    function loadNewQuestion() {
+        let newIndex;
+        do {
+            newIndex = Math.floor(Math.random() * questions.length);
+        } while (newIndex === currentQuestionIndex);
+
+        currentQuestionIndex = newIndex;
+        const qData = questions[currentQuestionIndex];
+        
+        questionElement.textContent = qData.q;
+        currentAnswer = qData.a;
+        buttons.forEach(btn => btn.disabled = false);
+    }
+
+    function checkAnswer(userChoiceIsCorrect) {
+        buttons.forEach(btn => btn.disabled = true);
+        const isCorrect = (userChoiceIsCorrect === currentAnswer);
+
+        let message = isCorrect ? "🥳 إجابة صحيحة! أحسنت." : "😔 إجابة خاطئة. حاول مرة أخرى!";
+        showResult(message, isCorrect);
+    }
+
+    window.onload = loadNewQuestion;
+</script>
+
+</body>
+</html>
